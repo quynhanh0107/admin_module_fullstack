@@ -54,7 +54,7 @@ public class StudentCourseController {
             List<StudentCourse> students = studentCourseService.getStudentsByCourseId(courseId);
             return ResponseEntity.ok(students);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi lấy danh sách học sinh");
+            return ResponseEntity.badRequest().body("Could not load students.");
         }
     }
 
@@ -68,7 +68,7 @@ public class StudentCourseController {
             return ResponseEntity.ok(courses);
            // return ResponseEntity.ok().build(); // Tạm để trống chờ bạn code logic Service
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi lấy danh sách môn học");
+            return ResponseEntity.badRequest().body("Could not load courses.");
         }
     }
 
@@ -76,15 +76,11 @@ public class StudentCourseController {
     @PreAuthorize("hasAuthority('INPUT_GRADES')")
     public ResponseEntity<?> saveScores(@RequestBody Map<String, Object> payload) {
         try {
-            // Tạm thời để log để check xem payload gửi lên đúng không
-            System.out.println("Payload nhận được: " + payload);
-            
-            // Xử lý logic lưu điểm nhiều học sinh ở đây (cần viết thêm hàm trong Service)
             studentCourseService.saveBatchScores(payload);
             
-            return ResponseEntity.ok(Map.of("message", "Lưu điểm thành công!"));
+            return ResponseEntity.ok(Map.of("message", "Grades saved."));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi lưu điểm: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Could not save grades. " + e.getMessage());
         }
     }
 
@@ -98,7 +94,7 @@ public class StudentCourseController {
             
             return ResponseEntity.ok(myScores);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi tải bảng điểm: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Could not load grades. " + e.getMessage());
         }
     }
 
@@ -111,7 +107,7 @@ public class StudentCourseController {
             List<StudentCourse> allData = studentCourseService.getAllEnrollments();
             return ResponseEntity.ok(allData);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi tải dữ liệu tổng quan: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Could not load the academic overview. " + e.getMessage());
         }
     }
 }

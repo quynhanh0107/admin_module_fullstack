@@ -69,7 +69,7 @@ public class AuthController {
         String username = refreshTokenService.getRefreshToken(requestRefreshToken);
 
         if(username == null) {
-            throw new RuntimeException("Refresh Token không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại!");
+            throw new RuntimeException("Your session has expired. Please sign in again.");
         }
         
         // khi cấp lại token cũng đi kèm với quyền
@@ -96,7 +96,7 @@ public class AuthController {
         }
 
         Map<String, String>  response = new HashMap<>();
-        response.put("message", "Đã đăng xuất thành công");
+        response.put("message", "Signed out.");
 
         return ResponseEntity.ok(response);
     }

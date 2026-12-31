@@ -33,7 +33,7 @@ export class RoleList {
         this.cdr.detectChanges();
       },
       error: () => {
-        this.errorMessage = 'Không thể tải danh sách Vai trò.';
+        this.errorMessage = 'Could not load roles.';
         this.cdr.detectChanges();
       }
     });
@@ -42,7 +42,7 @@ export class RoleList {
   fetchActions(): void {
     this.roleService.getActions().subscribe({
       next: (res: any) => this.allActions = res.content || res.data || res,
-      error: (err) => console.error('Lỗi tải actions', err)
+      error: (err) => console.error('Could not load actions', err)
     });
   }
 
@@ -81,13 +81,13 @@ export class RoleList {
 
     this.roleService.updateRoleActions(this.selectedRole.name, this.selectedActionCodes).subscribe({
       next: () => {
-        alert('Cập nhật quyền thành công!');
+        alert('Permissions updated.');
         this.closeModal();
         this.fetchRoles(); // Load lại bảng để thấy quyền mới
       },
       error: (err) => {
-        console.error('Lỗi lưu quyền:', err);
-        alert('Lỗi cập nhật quyền. Xem Console!');
+        console.error('Could not save permissions', err);
+        alert('Could not update permissions. Please try again.');
       }
     });
   }
@@ -108,7 +108,7 @@ export class RoleList {
   // --- 3. HÀM GỌI API LƯU ROLE VÀO DATABASE ---
   confirmCreateRole(): void {
     if (!this.newRoleName.trim()) {
-      alert('Vui lòng nhập tên vai trò!');
+      alert('Enter a role name.');
       return;
     }
 
@@ -116,13 +116,13 @@ export class RoleList {
 
     this.roleService.createRole(payload).subscribe({
       next: () => {
-        alert('Tạo vai trò thành công!');
+        alert('Role created.');
         this.closeCreateRoleModal();
         this.fetchRoles(); // Load lại bảng để thấy Role mới ngay lập tức
       },
       error: (err) => {
-        console.error('Lỗi khi tạo Role:', err);
-        alert('Tạo thất bại (Có thể do trùng tên). Vui lòng thử lại!');
+        console.error('Could not create role', err);
+        alert('Could not create this role. Check that the name is unique.');
       }
     });
   }

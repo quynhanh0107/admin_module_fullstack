@@ -13,6 +13,22 @@ import { FormsModule } from '@angular/forms';
 })
 export class CourseList implements OnInit {
   courses: Course[] = [];
+  query = '';
+  type = '';
+  loading = true;
+
+  get results() {
+    const query = this.query.trim().toLowerCase();
+    return this.courses.filter(course =>
+      (!this.type || course.courseType === this.type) &&
+      [course.name, course.courseCode].some(value => value.toLowerCase().includes(query))
+    );
+  }
+
+  get validCourse() {
+    const { courseCode, name, credits } = this.newCourse;
+    return !!courseCode?.trim() && !!name?.trim() && Number.isInteger(credits) && credits >= 1 && credits <= 10;
+  }
   errorMessage: string = '';
 
   // Các biến quản lý popup thêm khóa học
@@ -31,9 +47,11 @@ export class CourseList implements OnInit {
   }
 
   fetchCourses(): void {
+    this.loading = true;
     this.courseService.getCourses().subscribe({
       next: (response: any) => {
         // Cơ chế bóc tách an toàn
+        this.loading = false;
         if (response && response.content) {
           this.courses = response.content; 
         } else if (response && response.data) {
@@ -46,8 +64,8 @@ export class CourseList implements OnInit {
         this.cdr.detectChanges(); 
       },
       error: (err) => {
-        console.error('Lỗi khi lấy dữ liệu', err);
-        this.errorMessage = 'Không thể tải danh sách khóa học. Vui lòng thử lại!';
+        this.loading = false;
+        this.errorMessage = 'Could not load courses. Please try again.';
         this.cdr.detectChanges();
       }
     });
@@ -77,8 +95,8 @@ export class CourseList implements OnInit {
   // Gọi API lưu khóa học
   confirmCreateCourse(): void {
     // Validate cơ bản
-    if (!this.newCourse.courseCode || !this.newCourse.name || !this.newCourse.credits) {
-      alert('Vui lòng nhập đầy đủ thông tin khóa học!');
+    if (!this.validCourse) {
+      alert('Enter a course code, name and 1 to 10 credits.');
       return;
     }
 
@@ -86,25 +104,25 @@ export class CourseList implements OnInit {
     if (this.isEditMode) {
       this.courseService.updateCourse(this.editingCourseId, this.newCourse).subscribe({
         next: () => {
-          alert('Cập nhật khóa học thành công');
+          alert('Course updated.');
           this.closeCreateCoursePop();
           this.fetchCourses();
         },
         error: (err) => {
-          console.error('Lỗi cập nhật:', err);
-          alert('Cập nhật thất bại. Vui lòng thử lại!');
+          console.error('Update failed', err);
+          alert('Could not update this course. Please try again.');
         }
       });
     } else { // nếu ở chế độ thêm mới
         this.courseService.createCourses(this.newCourse).subscribe({
         next: () => {
-          alert('Thêm khóa học thành công!');
+          alert('Course created.');
           this.closeCreateCoursePop(); // Đóng popup
           this.fetchCourses(); // Load lại bảng danh sách
         },
         error: (err) => {
-          console.error('Lỗi tạo khóa học:', err);
-          alert('Thêm khóa học thất bại (Có thể do trùng mã). Vui lòng kiểm tra lại!');
+          console.error('Course creation failed', err);
+          alert('Could not create the course. Check that the code is unique.');
         }
       });
     }
@@ -112,15 +130,15 @@ export class CourseList implements OnInit {
 
   // hàm xử lý nút Xóa
   deleteCourse(course: Course): void {
-    if (confirm(`Bạn có chắc chắn muốn xóa khóa học [${course.name}] không?`)) {
+    if (confirm(`Delete the course “${course.name}”?`)) {
       this.courseService.deleteCourse(course.courseCode).subscribe({
         next: () => {
-          alert('Xóa khóa học thành công!');
+          alert('Course deleted.');
           this.fetchCourses(); // Tải lại bảng HTML
         },
         error: (err) => {
-          console.error('Lỗi khi xóa:', err);
-          alert('Không thể xóa khóa học này. Vui lòng thử lại!');
+          console.error('Deletion failed', err);
+          alert('Could not delete this course. Please try again.');
         }
       });
     }

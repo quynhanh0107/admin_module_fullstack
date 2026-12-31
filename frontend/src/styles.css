@@ -1,1 +1,18 @@
-/* You can add global styles to this file, and also import other style files */
+body {background:#f4f7f6;color:#173b3e;font-family:"Segoe UI",system-ui,sans-serif}
+.brand {display:flex;align-items:center;gap:.7rem;font-size:1.22rem;color:white;letter-spacing:-.03em}
+.brand img {width:2.2rem}
+.btn {font-weight:600;border-radius:.55rem}
+.btn-primary,.btn-success {--bs-btn-bg:#11675e;--bs-btn-border-color:#11675e;--bs-btn-hover-bg:#0d5049;--bs-btn-hover-border-color:#0d5049;--bs-btn-disabled-bg:#42746f;--bs-btn-disabled-border-color:#42746f}
+.form-control:focus,.form-select:focus {border-color:#168277;box-shadow:0 0 0 .2rem #16827722}
+.card {--bs-card-border-radius:1rem;--bs-card-border-color:#dee8e7}
+.card-body.table-responsive {border-radius:inherit}
+.table {--bs-table-striped-bg:#f8faf9;--bs-table-hover-bg:#ebf6f3}
+.table thead th {background:#e2eeeb;color:#254d4c;font-size:.86rem;border-color:#dbe5e3;white-space:nowrap;box-shadow:none}
+.table>:not(caption)>*>* {padding:1rem;border-color:#e4ecea}
+main .text-primary {color:#135d57!important}
+main .bg-primary {background:#125d59!important}
+main .container-fluid {padding:0;margin-top:0!important}
+main .container-fluid>.d-flex {gap:1rem;flex-wrap:wrap}
+main h2.text-primary {font-weight:700;letter-spacing:-.035em;font-size:1.85rem}
+main .shadow-sm {box-shadow:0 3px 14px #143d3910!important}
+@media(max-width:600px){.table>:not(caption)>*>*{padding:.75rem}.form-select.w-50{width:100%!important}}

@@ -1,8 +1,8 @@
 <div class="container-fluid mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="text-primary mb-0">Quản lý Người Dùng</h2>
+        <h2 class="text-primary mb-0">Users</h2>
         <button class="btn btn-success shadow-sm" (click)="openCreateUserPop()">
-            + Tạo Tài Khoản
+            + Add user
         </button>
     </div>
 
@@ -15,52 +15,48 @@
     }
 
     <div class="card shadow-sm">
-        <div class="card-body p-0">
+        <div class="card-body p-0 table-responsive">
             <table class="table table-hover table-striped mb-0 text-center align-middle">
                 <thead class="table-dark">
                     <tr>
-                        <th>STT</th>
-                        <th>Tên Đăng Nhập (Username)</th>
-                        <th>Vai Trò (Roles)</th>
-                        <th>Hành Động</th>
+                        <th>#</th>
+                        <th>Username</th>
+                        <th>Roles</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Thay thế *ngFor bằng @for, dùng $index và track -->
                     @for (u of users; track u.username; let i = $index) {
                     <tr>
                         <td>{{i + 1}}</td>
                         <td class="fw-bold">{{u.username}}</td>
                         <td>
-                            <!-- Duyệt qua mảng roles của từng user (u) -->
                             @for (role of u.roles; track $index) {
                             <span class="badge bg-info text-dark me-1 mb-1 d-inline-flex align-items-center gap-1">
                                 {{ role.name || role }}
-                                <!-- Nút X (Dấu nhân) để xóa quyền -->
-                                <button type="button" class="btn-close" style="font-size: 0.45rem;" aria-label="Xóa"
-                                    title="Thu hồi quyền này" (click)="removeRoleFromUser(u, role)">
+                                <button type="button" class="btn-close" [attr.aria-label]="'Revoke ' + (role.name || role) + ' from ' + u.username"
+                                    title="Revoke this role" (click)="removeRoleFromUser(u, role)">
                                 </button>
                             </span>
                             } @empty {
-                            <span class="badge bg-secondary">Chưa có vai trò</span>
+                            <span class="badge bg-secondary">No roles assigned</span>
                             }
                         </td>
                         <td>
                             <button class="btn btn-sm btn-outline-warning" (click)="openAssignRolePopup(u)">
-                                Cấp Vai Trò
+                                Assign role
                             </button>
                             <button class="btn btn-sm btn-outline-danger" (click)="deleteUser(u)">
-                                Xóa
+                                Delete
                             </button>
                         </td>
                     </tr>
                     }
 
-                    <!-- Thay thế *ngIf bằng @if -->
                     @if (users.length === 0 && !userErrorMessage) {
                     <tr>
                         <td colspan="4" class="text-center text-muted py-4">
-                            Chưa có người dùng nào.
+                            No users yet.
                         </td>
                     </tr>
                     }
@@ -71,29 +67,25 @@
 </div>
 
 
-<!-- Popup dropdown CẤP VAI TRÒ  -->
 <div class="modal fade" [class.show]="isPopOpen" [style.display]="isPopOpen ? 'block' : 'none'" tabindex="-1"
     style="background-color: rgba(0,0,0,0.5);">
 
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow">
 
-            <!-- dropdown Header -->
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Cấp Vai Trò Cho Người Dùng</h5>
-                <button type="button" class="btn-close btn-close-white" (click)="closePopup()"></button>
+                <h5 class="modal-title">Assign a role</h5>
+                <button type="button" aria-label="Close" class="btn-close btn-close-white" (click)="closePopup()"></button>
             </div>
 
-            <!-- dropdown Body -->
             <div class="modal-body">
-                <p>Tài khoản: <strong class="text-danger">{{ selectedUser?.username }}</strong></p>
+                <p>Account <strong class="text-danger">{{ selectedUser?.username }}</strong></p>
 
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Chọn vai trò mới:</label>
+                    <label class="form-label fw-bold">New role</label>
                     <select class="form-select" [(ngModel)]="selectedRoleName">
-                        <option value="" disabled selected>-- Vui lòng chọn --</option>
+                        <option value="" disabled selected>Select a role</option>
 
-                        <!-- Thay thế *ngFor bằng @for -->
                         @for (role of roles; track role.name) {
                         <option [value]="role.name">
                             {{ role.name }}
@@ -104,11 +96,10 @@
                 </div>
             </div>
 
-            <!-- Modal Footer -->
             <div class="modal-footer bg-light">
-                <button type="button" class="btn btn-secondary" (click)="closePopup()">Hủy</button>
+                <button type="button" class="btn btn-secondary" (click)="closePopup()">Cancel</button>
                 <button type="button" class="btn btn-primary" [disabled]="!selectedRoleName" (click)="saveAssignRole()">
-                    Lưu Thay Đổi
+                    Save changes
                 </button>
             </div>
 
@@ -116,7 +107,6 @@
     </div>
 </div>
 
-<!------ Popup dropdown NGƯỜI DÙNG MỚI ------- -->
 <div class="modal fade" [class.show]="isCreatedPopOpen" [style.display]="isCreatedPopOpen ? 'block' : 'none'"
     tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
 
@@ -124,29 +114,29 @@
         <div class="modal-content shadow-lg">
 
             <div class="modal-header bg-success text-white">
-                <h5 class="modal-title">Tạo Tài Khoản Mới</h5>
-                <button type="button" class="btn-close btn-close-white" (click)="closeCreateUserPop()"></button>
+                <h5 class="modal-title">Create account</h5>
+                <button type="button" aria-label="Close" class="btn-close btn-close-white" (click)="closeCreateUserPop()"></button>
             </div>
 
             <div class="modal-body p-4">
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Tên đăng nhập (Username):</label>
+                    <label class="form-label fw-bold">Username</label>
                     <input type="text" class="form-control" [(ngModel)]="newUser.username"
-                        placeholder="Nhập tên tài khoản..." autocomplete="off">
+                        placeholder="Enter a username" autocomplete="off">
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Mật khẩu (Password):</label>
+                    <label class="form-label fw-bold">Password</label>
                     <input type="password" class="form-control" [(ngModel)]="newUser.password"
-                        placeholder="Nhập mật khẩu an toàn...">
+                        placeholder="Enter a strong password">
                 </div>
             </div>
 
             <div class="modal-footer bg-light">
-                <button type="button" class="btn btn-secondary" (click)="closeCreateUserPop()">Hủy bỏ</button>
+                <button type="button" class="btn btn-secondary" (click)="closeCreateUserPop()">Cancel</button>
                 <button type="button" class="btn btn-success" [disabled]="!newUser.username || !newUser.password"
                     (click)="confirmCreateUser()">
-                    Tạo Tài Khoản
+                    Create account
                 </button>
             </div>
 

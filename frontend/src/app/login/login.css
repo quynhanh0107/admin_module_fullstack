@@ -1,0 +1,18 @@
+main {display:grid;grid-template-columns:46% 1fr;min-height:100dvh;background:white}
+.campus {background:#103e40 url('/campus.svg') bottom center/min(100%,85vh) auto no-repeat;color:white;padding:clamp(2rem,5vw,6rem);display:flex;flex-direction:column;gap:10vh;min-height:min(62vw,100dvh)}
+.campus p {font-size:.77rem;letter-spacing:.18em;text-transform:uppercase;color:#b9e3d4;font-weight:700}
+h2 {font:normal clamp(3rem,5.5vw,7rem)/1 Georgia,serif;letter-spacing:-.05em}
+.entry {display:grid;place-items:center;padding:2rem}
+form {width:min(100%,23rem)}
+h1 {letter-spacing:-.045em;font-size:2.15rem;font-weight:700}
+label {font-weight:600;font-size:.9rem;margin:1rem 0 .45rem}
+input,.btn {height:3.1rem}
+input::placeholder {color:#778485;font-size:.92rem}
+#password {padding-right:4rem!important}
+.toggle {position:absolute;inset:0 0 0 auto;background:transparent;border:none;color:#10665e;padding:0 1rem;font-size:.84rem;font-weight:600}
+@media(max-width:760px){
+ main {grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ .campus {min-height:0;padding:1.75rem;background-size:13rem;background-position:right -3rem bottom -2rem}
+ .campus div {display:none}
+ .entry {align-items:start;padding:4rem 1.5rem}
+}

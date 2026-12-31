@@ -78,7 +78,7 @@ public class UserController {
         userService.revokeRoleFromUser(username, roleName);
         
         // Nên trả về dạng JSON (Map) thay vì chuỗi String trần để Angular dễ đọc hơn
-        return ResponseEntity.ok(Map.of("message", "Đã thu hồi quyền thành công"));
+        return ResponseEntity.ok(Map.of("message", "Role removed."));
     }
 
     // Endpoint xóa người dùng
@@ -87,9 +87,9 @@ public class UserController {
     public ResponseEntity<?> deleteUser(@PathVariable String username) {
         try {
             userService.deleteUserByUsername(username); 
-            return ResponseEntity.ok(Map.of("message", "Xóa tài khoản thành công!"));
+            return ResponseEntity.ok(Map.of("message", "Account deleted."));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi xóa tài khoản: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Could not delete the account. " + e.getMessage());
         }
     }
 

@@ -39,8 +39,8 @@ export class RegisterCourse implements OnInit{
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Lỗi tải danh sách khóa học:', err);
-        alert('Không thể kết nối đến máy chủ để lấy danh sách lớp học!');
+        console.error('Course request failed', err);
+        alert('Could not load available courses. Please try again.');
       }
     });
   }
@@ -52,11 +52,11 @@ export class RegisterCourse implements OnInit{
   // gọi api học sinh đăng ký khóa học
   enrollCourse(courseId: string): void {
     if (!this.currentUserId) {
-      alert('Lỗi: Không tìm thấy thông tin tài khoản học sinh. Vui lòng đăng nhập lại!');
+      alert('Student details missing. Please sign in again.');
       return;
     }
 
-    const confirmMsg = confirm('Bạn có chắc chắn muốn đăng ký môn học này?');
+    const confirmMsg = confirm('Enroll in this course?');
     if (!confirmMsg) return;
 
     const payload = {
@@ -66,14 +66,14 @@ export class RegisterCourse implements OnInit{
 
     this.http.post(`${this.baseUrl}/enrollments`, payload).subscribe({
       next: (res) => {
-        alert('Đăng ký môn thành công');
+        alert('Enrollment confirmed.');
         this.enrolledCourseIds.push(courseId);
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Lỗi đăng ký:', err);
-        const errorMsg = err.error?.message || err.error || 'Có thể bạn đã đăng ký môn này rồi.';
-        alert('Đăng ký thất bại! Lỗi: ' + errorMsg);
+        console.error('Enrollment failed', err);
+        const errorMsg = err.error?.message || err.error || 'You may already be enrolled in this course.';
+        alert('Enrollment failed. ' + errorMsg);
       }
     });
 

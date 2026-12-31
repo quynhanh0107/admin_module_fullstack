@@ -22,10 +22,10 @@ public class CourseAssignmentService {
     public CourseAssignment assignTeacher(CourseAssignmentRequestDTO request) {
         // ktra xem Khóa học và Giảng viên có tồn tại 
         Course course = courseRepository.findById(request.getCourseId())
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy khóa học!"));
+                .orElseThrow(() -> new RuntimeException("Course not found."));
         
         User teacher = userRepository.findById(request.getTeacherId())
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy giảng viên!"));
+                .orElseThrow(() -> new RuntimeException("Teacher not found."));
 
         // later: có thể thêm code kiểm tra xem user này có thực sự mang Role TEACHER hay không)
 

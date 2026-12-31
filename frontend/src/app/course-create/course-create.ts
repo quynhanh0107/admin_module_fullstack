@@ -25,13 +25,13 @@ export class CourseCreateComponent {
   onSubmit(): void {
     this.courseService.createCourses(this.course).subscribe({
       next: (res) => {
-        alert('Thêm khóa học thành công!');
+        alert('Course created.');
         this.router.navigate(['/courses']); // trở về trang danh sách
       },
       error: (err) => {
-        console.error('Lỗi thêm khóa học', err);
+        console.error('Course creation failed', err);
         // Bắt lỗi từ backend như trùng mã môn học hoặc Lỗi 403 thiếu quyền)
-        this.errorMessage = err.error || 'Có lỗi xảy ra, không thể tạo khóa học!';
+        this.errorMessage = err.error || 'Could not create the course.';
       }
     });
   }

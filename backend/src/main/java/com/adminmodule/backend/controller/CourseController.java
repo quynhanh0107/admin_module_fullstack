@@ -59,7 +59,7 @@ public class CourseController {
         try {
             courseService.deleteCourse(id);
             // Trả về một JSON format để Angular dễ parse
-            return ResponseEntity.ok(java.util.Map.of("message", "Đã xóa khóa học thành công"));
+            return ResponseEntity.ok(java.util.Map.of("message", "Course deleted."));
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

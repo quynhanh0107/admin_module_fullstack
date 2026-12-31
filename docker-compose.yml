@@ -1,7 +1,5 @@
-version: '3.8'
-
 services:
-  # 1. Cấu hình PostgreSQL
+  # PostgreSQL
   postgres_db:
     image: postgres:15-alpine
     container_name: rbac_postgres
@@ -15,7 +13,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-  # 2. Cấu hình Redis Cache
+  # Redis cache
   redis_cache:
     image: redis:7-alpine
     container_name: rbac_redis

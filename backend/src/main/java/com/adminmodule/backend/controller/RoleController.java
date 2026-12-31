@@ -62,7 +62,7 @@ public class RoleController {
         
         roleService.deleteRole(roleName);
         
-        return ResponseEntity.ok(Map.of("message", "Đã xóa vai trò [" + roleName + "] thành công"));
+        return ResponseEntity.ok(Map.of("message", "Deleted role [" + roleName + "]."));
     }
 }
 

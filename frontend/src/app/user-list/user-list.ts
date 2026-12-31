@@ -40,8 +40,8 @@ export class UserList implements OnInit{
         this.cdr.detectChanges(); // Ép Angular cập nhật HTML ngay lập tức
       },
       error: (err) => {
-        console.error('Lỗi lấy danh sách user:', err);
-        this.userErrorMessage = 'Không thể tải danh sách người dùng.';
+        console.error('Could not load users', err);
+        this.userErrorMessage = 'Could not load users. Please try again.';
         this.cdr.detectChanges();
       }
     });
@@ -54,14 +54,14 @@ export class UserList implements OnInit{
         this.roleErrorMessage = '';
       },
       error: (err) => {
-        console.error('Lỗi lấy danh sách quyền:', err);
-        this.roleErrorMessage = "Không thể tải danh sách các quyền";
+        console.error('Role request failed', err);
+        this.roleErrorMessage = "Could not load roles.";
         this.cdr.detectChanges();
       }
     });
   }
 
-  //idea: bấm vào nút "Cấp vai trò" và hiện ra Popup chứa danh sách các roles
+  //idea: bấm vào nút "Assign role" và hiện ra Popup chứa danh sách các roles
   // ở định dạng dropdown để chọn
   // logic đóng mở pop up
   openAssignRolePopup(user: User): void {
@@ -81,13 +81,13 @@ export class UserList implements OnInit{
 
     this.userService.assignRole(this.selectedUser.username, this.selectedRoleName).subscribe({
       next: () => {
-        alert(`Đã cấp quyền ${this.selectedRoleName} cho tài khoản ${this.selectedUser?.username} thành công!`);
+        alert(`Assigned ${this.selectedRoleName} to ${this.selectedUser?.username}.`);
         this.closePopup();
         this.fetchUsers(); // load lại danh sách để cập nhật giao diện
       },
       error: (err) => {
-        console.error('Lỗi khi cấp quyền', err);
-        alert('Cấp quyền thất bại. Vui lòng thử lại!');
+        console.error('Role assignment failed', err);
+        alert('Could not assign the role. Please try again.');
       }
     });
   }
@@ -108,19 +108,19 @@ export class UserList implements OnInit{
   // hàm gọi api tạo tài khoản
   confirmCreateUser(): void {
     if (!this.newUser.username || !this.newUser.password) {
-      alert('Vui lòng nhập đầy đủ Tài khoản và Mật khẩu!');
+      alert('Enter a username and password.');
       return;
     }
 
     this.userService.registerUser(this.newUser).subscribe({
       next: () => {
-        alert('Tạo tài khoản thành công!');
+        alert('Account created.');
         this.closeCreateUserPop();
         this.fetchUsers();
       },
       error: (err) => {
-        console.error('Lỗi khi tạo user:', err);
-        alert('Tạo tài khoản thất bại (Có thể do trùng tên). Vui lòng kiểm tra lại!');
+        console.error('Could not create user', err);
+        alert('Could not create the account. Check that the username is unique.');
       }
     });
   }
@@ -130,17 +130,17 @@ export class UserList implements OnInit{
     const roleName = role.name || role;
     
     // hiện thông báo xác nhận trước khi xóa
-    const isConfirm = confirm(`Bạn có chắc chắn muốn thu hồi quyền [${roleName}] của tài khoản [${user.username}]?`);
+    const isConfirm = confirm(`Remove the ${roleName} role from ${user.username}?`);
     
     if (isConfirm) {
       this.userService.revokeRole(user.username, roleName).subscribe({
         next: () => {
-          alert('Thu hồi quyền thành công!');
+          alert('Role removed.');
           this.fetchUsers(); // Load lại danh sách để cập nhật HTML
         },
         error: (err) => {
-          console.error('Lỗi khi thu hồi quyền:', err);
-          alert('Thu hồi quyền thất bại. Vui lòng thử lại!');
+          console.error('Role removal failed', err);
+          alert('Could not remove the role. Please try again.');
         }
       });
     }
@@ -148,17 +148,17 @@ export class UserList implements OnInit{
 
   // hàm xóa hoàn toàn 1 người dùng
   deleteUser(user: User): void {
-    const isConfirm = confirm(`CẢNH BÁO: Bạn có chắc chắn muốn xóa hoàn toàn tài khoản [${user.username}] không? Hành động này không thể hoàn tác!`);
+    const isConfirm = confirm(`Permanently delete the account for ${user.username}? This cannot be undone.`);
     
     if (isConfirm) {
       this.userService.deleteUser(user.username).subscribe({
         next: () => {
-          alert('Đã xóa tài khoản thành công!');
+          alert('Account deleted.');
           this.fetchUsers(); // Load lại danh sách để cập nhật HTML
         },
         error: (err) => {
-          console.error('Lỗi khi xóa tài khoản:', err);
-          alert('Xóa tài khoản thất bại (Có thể do người dùng này đang có dữ liệu liên kết như điểm số). Vui lòng kiểm tra lại!');
+          console.error('Account deletion failed', err);
+          alert('Could not delete this account. Check for linked records such as grades.');
         }
       });
     }

@@ -35,10 +35,10 @@ public class StudentCourseService {
 
     public StudentCourse enrollStudent(StudentEnrollmentDTO request) {
         Course course = courseRepository.findById(request.getCourseId())
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy khóa học!"));
+                .orElseThrow(() -> new RuntimeException("Course not found."));
         
         User student = userRepository.findById(request.getStudentId())
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy sinh viên!"));
+                .orElseThrow(() -> new RuntimeException("Student not found."));
 
         StudentCourseID studentCourseId = new StudentCourseID();
         studentCourseId.setCourseId(course.getId());
@@ -46,7 +46,7 @@ public class StudentCourseService {
 
         // ktra xem sv đã đăng ký môn này chưa
         if (studentCourseRepository.existsById(studentCourseId)) {
-            throw new RuntimeException("Sinh viên này đã đăng ký khóa học này rồi!");
+            throw new RuntimeException("The student is already enrolled in this course.");
         }
 
         //chuyển từ dto sang entity
@@ -60,6 +60,21 @@ public class StudentCourseService {
         return studentCourseRepository.save(enrollment);
     }
 
+    // Keep the existing pass threshold consistent across single and batch updates.
+    static void applyGrade(StudentCourse enrollment, BigDecimal grade) {
+        if (grade == null) {
+            enrollment.setGrade(null);
+            enrollment.setStatus("ENROLLED");
+            return;
+        }
+        if (grade.signum() < 0 || grade.compareTo(BigDecimal.TEN) > 0
+                || grade.stripTrailingZeros().scale() > 2) {
+            throw new IllegalArgumentException("Enter a grade from 0 to 10 with up to two decimal places.");
+        }
+        enrollment.setGrade(grade);
+        enrollment.setStatus(grade.compareTo(BigDecimal.valueOf(2)) >= 0 ? "PASSED" : "FAILED");
+    }
+
     public StudentCourse inputGrade(GradeInputDTO request) {
         // khởi tạo Khóa chính tổ hợp để tìm kiếm
         StudentCourseID id = new StudentCourseID();
@@ -68,20 +83,9 @@ public class StudentCourseService {
 
         // tìm bản ghi ghi danh dưới db
         StudentCourse enrollment = studentCourseRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Sinh viên này chưa đăng ký khóa học!"));
+                .orElseThrow(() -> new RuntimeException("The student is not enrolled in this course."));
 
-        // cập nhật điểm số
-        enrollment.setGrade(request.getGrade());
-
-        // xét pass/fail (>= 2.0 thì qua môn)
-        if (request.getGrade() != null) {
-            if (request.getGrade().doubleValue() >= 2.0) {
-                enrollment.setStatus("PASSED");
-            } else {
-                enrollment.setStatus("FAILED");
-            }
-        }
-
+        applyGrade(enrollment, request.getGrade());
         return studentCourseRepository.save(enrollment);
     }
 
@@ -141,19 +145,9 @@ public class StudentCourseService {
 
             // tìm bản ghi ghi danh hiện tại
             StudentCourse enrollment = studentCourseRepository.findById(id)
-                    .orElseThrow(() -> new RuntimeException("Không tìm thấy dữ liệu ghi danh của sinh viên có ID: " + studentIdStr));
+                    .orElseThrow(() -> new RuntimeException("No enrollment found for student ID " + studentIdStr));
 
-            // cập nhật điểm
-            enrollment.setGrade(grade);
-
-            // xét trạng thái Pass/Fail (>= 2.0 thì qua môn)
-            if (grade.doubleValue() >= 2.0) {
-                enrollment.setStatus("PASSED");
-            } else {
-                enrollment.setStatus("FAILED");
-            }
-
-            // đưa vào danh sách chờ lưu
+            applyGrade(enrollment, grade);
             enrollmentsToUpdate.add(enrollment);
         }
 

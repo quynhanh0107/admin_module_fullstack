@@ -19,7 +19,7 @@ public class ActionService {
     public Action createAction(String actionCode, String module) {
         Optional<Action> existingAction = actionRepository.findByCode(actionCode);
         if (existingAction.isPresent()) {
-            throw new RuntimeException("Mã quyền này đã tồn tại!");
+            throw new RuntimeException("This permission code already exists.");
         }
 
         Action newAction = new Action();

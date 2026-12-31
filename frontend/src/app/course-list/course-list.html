@@ -1,64 +1,69 @@
 <div class="container-fluid mt-4">
-    <!-- Tiêu đề và button mới -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="text-primary mb-0">Danh sách Khóa học</h2>
-        <!-- Thay đổi routerLink thành sự kiện (click) bật popup -->
+        <h2 class="text-primary mb-0">Course List</h2>
         <button class="btn btn-success shadow-sm" (click)="openCreateCoursePop()">
-            + Thêm khóa học
+           + Add Course
         </button>
     </div>
 
-    <!-- Thông báo lỗi -->
+    @let matches = results;
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+      <input type="search" class="form-control w-auto flex-grow-1" [(ngModel)]="query"
+             placeholder="Search by course name or code" aria-label="Search courses">
+      <select class="form-select w-auto" aria-label="Course type" [(ngModel)]="type">
+        <option value="">All types</option>
+        <option value="BẮT BUỘC">Required</option>
+        <option value="TỰ CHỌN">Elective</option>
+      </select>
+      <span class="text-secondary small" aria-live="polite">{{ matches.length }} of {{ courses.length }}</span>
+    </div>
     @if (errorMessage) {
         <div class="alert alert-danger">
-            {{errorMessage}}
+            {{errorMessage}} <button class="btn btn-link" (click)="fetchCourses()">Retry</button>
         </div>
     }
 
-    <!-- Bảng dữ liệu -->
     <div class="card shadow-sm">
-        <div class="card-body p-0">
+        <div class="card-body p-0 table-responsive">
             <table class="table table-hover table-striped mb-0 text-center align-middle">
                 <thead class="table-dark">
                     <tr>
-                        <th>STT</th>
-                        <th>Mã Khóa Học</th>
-                        <th>Tên Môn Học</th>
-                        <th>Số Tín Chỉ</th>
-                        <th>Phân Loại</th>
-                        <th>Hành Động</th>
+                        <th>#</th>
+                        <th>Course code</th>
+                        <th>Course name</th>
+                        <th>Credits</th>
+                        <th>Type</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Lặp danh sách khóa học -->
-                    @for (course of courses; track course.courseCode; let i = $index) {
+                    @for (course of matches; track course.courseCode; let i = $index) {
                         <tr>
                             <td>{{i + 1}}</td>
                             <td class="fw-bold text-secondary">{{course.courseCode}}</td>
                             <td class="text-start">{{course.name}}</td>
                             <td>
                                 <span class="badge bg-info text-dark rounded-pill px-3 py-2">
-                                    {{course.credits}} tín chỉ
+                                    {{course.credits}}
                                 </span>
                             </td>
                             <td>
                                 <span class="badge"
                                     [ngClass]="course.courseType === 'BẮT BUỘC' ? 'bg-danger' : 'bg-secondary'">
-                                    {{course.courseType}}    
+                                    {{ course.courseType === 'BẮT BUỘC' ? 'Required' : course.courseType === 'TỰ CHỌN' ? 'Elective' : course.courseType }}
                                 </span>
                             </td>
                             <td>
-                                <button class="btn btn-sm btn-outline-primary me-2" (click)="openEditCoursePop(course)">Sửa</button>
-                                <button class="btn btn-sm btn-outline-danger" (click)="deleteCourse(course)">Xóa</button>
+                                <button class="btn btn-sm btn-outline-primary me-2" (click)="openEditCoursePop(course)">Edit</button>
+                                <button class="btn btn-sm btn-outline-danger" (click)="deleteCourse(course)">Delete</button>
                             </td>
                         </tr>
                     }
 
-                    <!-- Trạng thái khi không có dữ liệu -->
-                    @if (courses.length === 0 && !errorMessage) {
+                    @if (loading) { <tr><td colspan="6">Loading courses…</td></tr> } @else if (matches.length === 0 && !errorMessage) {
                         <tr>
                             <td colspan="6" class="text-center text-muted py-4">
-                                Chưa có khóa học nào trong hệ thống.
+                                {{ courses.length ? 'No matching courses. Try a different name, code or type.' : 'No courses yet.' }}
                             </td>
                         </tr>
                     }
@@ -69,65 +74,61 @@
 </div>
 
 
-<!-- --- POPUP THÊM KHÓA HỌC ---- -->
-<div class="modal fade" 
-     [class.show]="isCreatePopOpen" 
-     [style.display]="isCreatePopOpen ? 'block' : 'none'" 
-     tabindex="-1" 
+<div class="modal fade"
+     [class.show]="isCreatePopOpen"
+     [style.display]="isCreatePopOpen ? 'block' : 'none'"
+     tabindex="-1"
      style="background-color: rgba(0,0,0,0.5);">
-    
+
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow-lg">
-            
-            <!-- Header Modal -->
+
             <div class="modal-header bg-success text-white">
-                <h5 class="modal-title">{{ isEditMode ? 'Cập Nhật Khóa Học' : 'Thêm Khóa Học Mới' }}</h5>
-                <button type="button" class="btn-close btn-close-white" (click)="closeCreateCoursePop()"></button>
+                <h5 class="modal-title">{{ isEditMode ? 'Edit course' : 'Add course' }}</h5>
+                <button type="button" aria-label="Close" class="btn-close btn-close-white" (click)="closeCreateCoursePop()"></button>
             </div>
 
-            <!-- Body Modal (Form) -->
             <div class="modal-body p-4">
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Mã khóa học:</label>
-                    <input type="text" class="form-control" 
-                           [(ngModel)]="newCourse.courseCode" 
-                           placeholder="VD: INT101..."
+                    <label class="form-label fw-bold">Course code</label>
+                    <input type="text" class="form-control"
+                           [(ngModel)]="newCourse.courseCode"
+                           placeholder="e.g. INT101..."
                            autocomplete="off">
                 </div>
-                
+
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Tên môn học:</label>
-                    <input type="text" class="form-control" 
-                           [(ngModel)]="newCourse.name" 
-                           placeholder="Nhập tên môn học...">
+                    <label class="form-label fw-bold">Course name</label>
+                    <input type="text" class="form-control"
+                           [(ngModel)]="newCourse.name"
+                           placeholder="Enter a course name">
                 </div>
 
                 <div class="row mb-3">
                     <div class="col-6">
-                        <label class="form-label fw-bold">Số tín chỉ:</label>
-                        <input type="number" class="form-control" 
+                        <label class="form-label fw-bold">Credits</label>
+                        <input type="number" class="form-control"
                                [(ngModel)]="newCourse.credits" min="1" max="10">
                     </div>
                     <div class="col-6">
-                        <label class="form-label fw-bold">Phân loại:</label>
+                        <label class="form-label fw-bold">Type</label>
                         <select class="form-select" [(ngModel)]="newCourse.courseType">
-                            <option value="BẮT BUỘC">BẮT BUỘC</option>
-                            <option value="TỰ CHỌN">TỰ CHỌN</option>
+                            <option value="BẮT BUỘC">Required</option>
+                            <option value="TỰ CHỌN">Elective</option>
                         </select>
                     </div>
                 </div>
             </div>
 
-            <!-- Footer Modal -->
             <div class="modal-footer bg-light">
-                <button type="button" class="btn btn-secondary" (click)="closeCreateCoursePop()">Hủy bỏ</button>
-                <button type="button" class="btn btn-success" 
-                        [disabled]="!newCourse.courseCode || !newCourse.name || !newCourse.credits" 
+                <button type="button" class="btn btn-secondary" (click)="closeCreateCoursePop()">Cancel</button>
+                <button type="button" class="btn btn-success"
+                        [disabled]="!validCourse"
                         (click)="confirmCreateCourse()">
-                    {{ isEditMode ? 'Lưu Thay Đổi' : 'Tạo Khóa Học' }}
+                    {{ isEditMode ? 'Save changes' : 'Create course' }}
                 </button>
             </div>
-            
+
         </div>
     </div>
 </div>

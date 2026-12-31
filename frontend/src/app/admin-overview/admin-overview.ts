@@ -31,7 +31,7 @@ export class AdminOverview implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Lỗi tải dữ liệu:', err);
+        console.error('Data load failed', err);
       }
     });
   }

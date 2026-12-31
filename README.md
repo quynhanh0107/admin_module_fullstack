@@ -1,93 +1,96 @@
-# Hệ Thống Quản Lý Học Vụ (Course Management System)
+# Module Admin
 
-Một hệ thống quản lý đào tạo toàn diện được xây dựng với kiến trúc Client-Server, áp dụng mô hình bảo mật Phân quyền linh hoạt (RBAC - Role Based Access Control). Dự án giúp số hóa quy trình quản lý khóa học, đăng ký môn học và theo dõi điểm số giữa Nhà trường, Giáo viên và Học sinh.
+Module Admin is a course management portal built with Angular 22, Bootstrap 5, Java 17 and Spring Boot. PostgreSQL stores academic records. Redis holds refresh tokens.
 
-[VID DEMO](https://www.youtube.com/watch?v=Ja4ByimjfvY)
----
+[Watch the original demo](https://www.youtube.com/watch?v=Ja4ByimjfvY)
 
-## 1. Tổng quan dự án
-Hệ thống được thiết kế linh hoạt với giao diện động (Dynamic UI). Thanh menu và các tính năng sẽ tự động thay đổi dựa trên Vai trò (Role) và Quyền hạn (Action) của người đăng nhập. 
+## Workspaces
 
-**Công nghệ sử dụng:**
-* **Frontend:** Angular 17+ (Bootstrap 5).
-* **Backend:** Java Spring Boot, Spring Security, JWT (JSON Web Token).
-* **Database & Cache:** PostgreSQL (Lưu trữ dữ liệu chính) và Redis (Quản lý Refresh Token).
+| Role | Main tasks |
+| --- | --- |
+| Administrator | Search and manage courses, create accounts, assign roles, configure permissions, assign teachers and review enrollments. |
+| Teacher | Select an assigned course, review its roster and save grades in batches. |
+| Student | Enroll in courses and view grades and a credit-weighted average. |
 
----
+The home page and navigation use the permissions returned at sign-in. Sign in again after a role change. Course types and teaching roles retain their existing database codes.
 
-## 2. Đối tượng & Chức năng chính
+Grades range from 0 to 10 with up to two decimal places. The existing pass mark is 2.00. Confirm that threshold with your institution before using real grades. A zero counts toward the average. Pending grades do not. Blank cells in a batch leave existing grades unchanged.
 
-Hệ thống phục vụ 3 nhóm đối tượng chính với các quyền hạn riêng biệt:
+## Local setup on Windows
 
-### Quản Trị Viên (Admin)
-* **Quản lý Khóa học:** Xem, thêm, sửa, xóa thông tin các môn học/khóa học.
-* **Quản lý Người dùng:** Tạo tài khoản mới, cấp vai trò (Role) cho Giáo viên, Học sinh.
-* **Quản lý Phân quyền:** Tạo Vai trò mới, tùy chỉnh các quyền (Action) chi tiết cho từng Vai trò (VD: `VIEW_COURSE`, `INPUT_GRADES`, `REGISTER_DEGREE`...).
+Use PowerShell with Docker Desktop running Linux containers, JDK 17, Maven, Node.js 24 and npm. Start in the repository root. The following commands target a **new local database**. Skip schema creation for an existing installation. Hibernate validates the schema at startup.
 
-### Giáo Viên (Teacher)
-* **Xem lịch phân công:** Xem danh sách các môn học/lớp học mình đang phụ trách.
-* **Nhập điểm:** Xem danh sách học sinh trong lớp và thực hiện nhập điểm hàng loạt nhanh chóng.
+### 1. Start PostgreSQL and Redis
 
-### Học Sinh (Student)
-* **Đăng ký môn học:** Xem danh sách các môn đang mở và thực hiện đăng ký tham gia.
-* **Bảng điểm cá nhân:** Theo dõi điểm số các môn đã học, nhận biết môn chưa có điểm và xem Điểm trung bình (GPA).
-
----
-
-## 3. Thông tin tài khoản Đăng nhập (Test Accounts)
-
-Để trải nghiệm các góc nhìn khác nhau của hệ thống, vui lòng sử dụng các tài khoản đã được cấp quyền sẵn dưới đây:
-
-| Vai trò | Tên đăng nhập (Username) | Mật khẩu (Password) | Chức năng nổi bật sẽ thấy |
-| :--- | :--- | :--- | :--- |
-| **Admin** | `quynhanhle` | `123456` | Toàn quyền Quản trị (Khóa học, Người dùng, Quyền) |
-| **Giáo viên** | `giaovien2` | `123456` | Bảng Nhập điểm cho học sinh |
-| **Học sinh** | `hocsinh1` | `123456` | Đăng ký môn học & Xem bảng điểm cá nhân |
-
----
-
-## 4. Hướng dẫn Cài đặt & Chạy dự án
-
-Để chạy dự án trên máy cá nhân, bạn cần cài đặt sẵn: `Node.js`, `Angular CLI`, `JDK (Java 17+)`, `Maven`, `MySQL` và `Redis`.
-
-### Bước 1: Khởi động Database & Cache
-1. Mở **pgAdmin4** và tạo một database mới (VD: `adminmodule_db`).
-2. Khởi động **Redis Server** (Cần thiết để lưu trữ Refresh Token).
-
-### Bước 2: Chạy Backend (Spring Boot)
-1. Di chuyển vào thư mục Backend.
-2. Mở file `src/main/resources/application.properties` và cấu hình lại thông tin kết nối PostgreSQL/Redis cho khớp với máy của bạn:
-   ```properties
-   spring.datasource.url=jdbc:postgresql://localhost:5433/rbac_db
-   spring.datasource.username=root
-   spring.datasource.password=mật_khẩu_của_bạn
-   
-   spring.redis.host=localhost
-   spring.redis.port=6379
-
-3. Mở Terminal tại thư mục Backend và chạy lệnh:
-
-```bash
-   ./mvnw clean spring-boot:run
+```powershell
+docker compose up -d
+docker compose exec postgres_db pg_isready -U admin -d rbac_db
 ```
 
-4. Đợi Terminal báo `Started ...Application in ... seconds` (Mặc định chạy ở `http://localhost:8080`).
+Once PostgreSQL accepts connections, load the schema and permissions in order.
 
-### Bước 3: Chạy Frontend (Angular)
-1. Mở một Terminal mới, di chuyển vào thư mục Frontend.
-2. Cài đặt các thư viện phụ thuộc:
-
-```bash
-   npm install
+```powershell
+Get-Content -Raw db_table.sql | docker compose exec -T postgres_db psql -U admin -d rbac_db -v ON_ERROR_STOP=1 -1
+Get-Content -Raw phan_quyen.sql | docker compose exec -T postgres_db psql -U admin -d rbac_db -v ON_ERROR_STOP=1 -1
 ```
 
-3. Khởi động server Frontend:
+The schema already includes the tables in the older `lien_ket.sql` and `audit_log.sql` scripts. The permission script creates roles and actions. It does not create accounts or promote an existing username.
 
-```bash
-   ng serve
+### 2. Run the API locally
+
+From CMD or PowerShell, run `.\backend\run-local.cmd` from the project root. The launcher reads the local PostgreSQL admin password from a Windows-encrypted SecureString at `%LOCALAPPDATA%\ModuleAdmin\postgres-admin.xml` if present. Otherwise it prompts for the password. The encrypted file belongs to the Windows user and machine that created it. The launcher ignores stale datasource settings and creates a temporary signing key unless `JWT_SECRET` is set. Sign in again after restarting with a new key.
+
+The Compose password applies when PostgreSQL first initializes an empty volume. An existing database retains its own password. Keep the volume intact if authentication fails.
+
+Alternatively, use PowerShell 7 with a private JWT signing key of at least 32 random bytes. Keep these values out of source control.
+
+```powershell
+$env:SPRING_DATASOURCE_URL = 'jdbc:postgresql://localhost:5433/rbac_db'
+$env:SPRING_DATASOURCE_USERNAME = 'admin'
+$env:SPRING_DATASOURCE_PASSWORD = Read-Host 'Local PostgreSQL password' -MaskInput
+$env:JWT_SECRET = Read-Host 'Local JWT signing key' -MaskInput
+mvn -f backend/pom.xml spring-boot:run
 ```
 
-4. Mở trình duyệt web và truy cập vào: `http://localhost:4200`
+Use PowerShell 7 for `-MaskInput`. Redis listens on localhost port 6379. The API runs at `http://localhost:8080/api`.
 
-### Bước 4: Trải nghiệm
-Sử dụng các tài khoản Test ở Mục 3 để đăng nhập và trải nghiệm hệ thống!
+### 3. Create the first local administrator
+
+In another PowerShell 7 terminal at the project root, register an account. Continue only if registration succeeds and returns the new account ID.
+
+```powershell
+$body = @{ username = 'localadmin'; password = Read-Host 'New password' -MaskInput } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/users/register -ContentType application/json -Body $body
+docker compose exec postgres_db psql -U admin -d rbac_db
+```
+
+In psql, replace `NEW_ACCOUNT_UUID` with that ID and run the following SQL. Check that one row was inserted, then exit with `\q`.
+
+```sql
+INSERT INTO user_roles (user_id, role_id)
+SELECT u.id, r.id FROM users u CROSS JOIN roles r
+WHERE u.id = 'NEW_ACCOUNT_UUID' AND u.username = 'localadmin' AND r.name = 'ADMIN';
+```
+
+### 4. Start the frontend
+
+```powershell
+Set-Location frontend
+npm ci
+npm start
+```
+
+Open [Module Admin](http://localhost:4200) and sign in. Use **Users** to create teacher and student accounts and assign their roles. Create a course, assign a teacher, enroll a student, then enter a grade and check the student's transcript.
+
+## Verification
+
+Run the following from the repository root. The full Spring context test also needs the configured local database and Redis.
+
+```powershell
+mvn -f backend/pom.xml -Dtest=GradeTest package
+Set-Location frontend
+npm test -- --watch=false
+npm run build
+```
+
+Development and production API addresses are in `frontend/src/environments`. Both should include the `/api` prefix. Review database credentials, allowed origins and signing keys before deployment.

@@ -18,7 +18,7 @@ public class CourseService {
     public Course createCourse(CourseRequestDTO request) {
         // ktra course code 1 môn đã tồn tại chưa
         if (courseRepository.existsByCourseCode(request.getCourseCode())) {
-            throw new RuntimeException("Mã khóa học này đã tồn tại trong hệ thống!");
+            throw new RuntimeException("This course code already exists.");
         }
 
         // chuyển từ DTO sang Entity
@@ -40,10 +40,10 @@ public class CourseService {
     public Course updateCourse(String id, CourseRequestDTO request) {
         // check xem khóa học có tồn tại không
         Course course = courseRepository.findByCourseCode(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy khóa học với code: " + id));
+                .orElseThrow(() -> new RuntimeException("No course found with code " + id));
         
         if (!id.equals(request.getCourseCode()) && courseRepository.existsByCourseCode(request.getCourseCode())) {
-            throw new RuntimeException("Mã khóa học mới đã tồn tại trong hệ thống!");
+            throw new RuntimeException("The new course code is already in use.");
         }
         // cập nhật dữ liệu
         course.setCourseCode(request.getCourseCode());
@@ -58,7 +58,7 @@ public class CourseService {
     @Transactional
     public void deleteCourse(String id) {
         Course course = courseRepository.findByCourseCode(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy khóa học với ID: " + id));
+                .orElseThrow(() -> new RuntimeException("No course found with ID " + id));
         
         // có thể cập nhật lên thành Soft delete (set boolean values)
         courseRepository.delete(course);

@@ -1,0 +1,8 @@
+h1 {color:white;background:#103e40 url('/campus.svg') bottom right/auto 95% no-repeat;border-radius:1rem;padding:4rem 35% 4rem 2rem;font:normal clamp(2rem,3vw,3rem) Georgia,serif;overflow-wrap:anywhere}
+h2 {font-size:1.2rem;margin:2.5rem 0 1rem}
+.links {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
+a {text-decoration:none;padding:1.5rem;color:#596e72;line-height:1.6}
+strong {color:#103e40;font-size:1.12rem;margin-bottom:.6rem}
+span {float:right;color:#167369}
+a:hover {border-color:#167369}
+@media(max-width:1150px){h1{background-image:none;padding:2rem}}

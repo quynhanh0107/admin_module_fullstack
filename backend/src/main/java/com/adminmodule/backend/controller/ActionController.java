@@ -45,7 +45,7 @@ public class ActionController {
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('DELETE_ACTION')")
     public ResponseEntity<?> deleteAction(@PathVariable Long id) {
-        return ResponseEntity.ok("Xóa Action thành công!");
+        return ResponseEntity.ok("Action deleted.");
     }
     
 }

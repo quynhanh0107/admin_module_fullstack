@@ -15,8 +15,9 @@ export class MyScores implements OnInit {
   private baseUrl = environment.apiUrl;
 
   currentUserId: string = '';
+  error = '';
   myScores: any[] = [];
-  averageScore: number = 0;
+  averageScore: number | null = null;
 
   ngOnInit(): void {
 
@@ -25,7 +26,7 @@ export class MyScores implements OnInit {
     this.currentUserId = localStorage.getItem('userId') || '';
 
     if (!this.currentUserId) {
-      alert('Không tìm thấy thông tin tài khoản. Vui lòng đăng nhập lại!');
+      this.error = 'Account details missing. Please sign in again.';
       return;
     }
 
@@ -37,8 +38,9 @@ export class MyScores implements OnInit {
         this.cdr.detectChanges(); // Ép Angular vẽ lại bảng điểm
       },
       error: (err) => {
-        console.error('Lỗi tải bảng điểm:', err);
-        alert('Không thể kết nối đến máy chủ để tải bảng điểm!');
+        console.error('Could not load grades', err);
+        this.error = 'Could not load your grades. Please try again.';
+        this.cdr.detectChanges();
       }
     });
   }
@@ -50,14 +52,14 @@ export class MyScores implements OnInit {
 
     this.myScores.forEach(item => {
       // Kiểm tra kỹ tránh trường hợp điểm là null hoặc chưa nhập
-      if (item.score !== null && item.score !== undefined) {
+      if (item.grade !== null && item.grade !== undefined) {
         const credits = item.course?.credits || 0;
-        totalScore += item.score * credits;
+        totalScore += item.grade * credits;
         totalCredits += credits;
       }
     });
 
-    this.averageScore = totalCredits > 0 ? (totalScore / totalCredits) : 0;
+    this.averageScore = totalCredits > 0 ? totalScore / totalCredits : null;
   }
 }
 

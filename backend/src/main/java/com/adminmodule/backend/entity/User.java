@@ -1,5 +1,6 @@
 package com.adminmodule.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*; // thuộc JPA
 import lombok.*;
 import java.util.Set;
@@ -22,6 +23,8 @@ public class User {
     private String username;
 
     @Column(name = "password_hash", nullable = false)
+    @JsonIgnore
+    @lombok.ToString.Exclude
     private String passwordHash;
 
     @Column(name = "is_active")

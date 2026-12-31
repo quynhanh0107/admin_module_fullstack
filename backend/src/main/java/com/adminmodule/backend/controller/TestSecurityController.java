@@ -13,20 +13,20 @@ public class TestSecurityController {
     // 1. Bất kỳ ai có Token đăng nhập (đã qua được JwtFilter) đều gọi được
     @GetMapping("/user")
     public ResponseEntity<String> testUserAccess() {
-        return ResponseEntity.ok("Thành công: Bạn đã đăng nhập hợp lệ!");
+        return ResponseEntity.ok("Signed in successfully.");
     }
 
     // 2. Chỉ người có quyền CREATE_CLASS mới gọi được
     @GetMapping("/admin-only")
     @PreAuthorize("hasAuthority('CREATE_CLASS')")
     public ResponseEntity<String> testAdminAccess() {
-        return ResponseEntity.ok("Thành công: Bạn có quyền CREATE_CLASS của ADMIN!");
+        return ResponseEntity.ok("You have the administrator permission CREATE_CLASS.");
     }
 
     // 3. Chỉ người có quyền INPUT_GRADES mới gọi được
     @GetMapping("/teacher-only")
     @PreAuthorize("hasAuthority('INPUT_GRADES')")
     public ResponseEntity<String> testTeacherAccess() {
-        return ResponseEntity.ok("Thành công: Bạn có quyền INPUT_GRADES của TEACHER!");
+        return ResponseEntity.ok("You have the teacher permission INPUT_GRADES.");
     }
 }

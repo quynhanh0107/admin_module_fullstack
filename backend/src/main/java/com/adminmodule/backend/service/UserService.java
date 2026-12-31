@@ -40,7 +40,7 @@ public class UserService {
 
         // Mở hộp: ktra nếu có User thì lấy ra, nếu hộp rỗng thì trả về lỗi
         return userOptional.orElseThrow(() -> 
-            new RuntimeException("Tài khoản không tồn tại")
+            new RuntimeException("Account not found.")
         );
     }
 
@@ -54,7 +54,7 @@ public class UserService {
     // Tạo mới 1 người dùng (đăng ký)
     public User createUser(String username, String rawPassword) {
         if (userRepository.existsByUsername(username)) {
-            throw new RuntimeException("Tên đăng nhập đã tồn tại!");
+            throw new RuntimeException("This username is already taken.");
         }
 
         // Tạo object mới để truyền dữ liệu vào
@@ -76,10 +76,10 @@ public class UserService {
     // Cấp 1 vai trò cho Người dùng
     public User assignRoleToUser(String userName, String roleName) {
         User user = userRepository.findByUsername(userName)
-            .orElseThrow(() -> new RuntimeException( "Không tìm thấy username: " + userName));
+            .orElseThrow(() -> new RuntimeException( "Username not found — " + userName));
         
         Role role = roleRepository.findByName(roleName)
-            .orElseThrow(() -> new RuntimeException("Không tìm thấy role: " + roleName));
+            .orElseThrow(() -> new RuntimeException("Role not found — " + roleName));
 
         
         user.getRoles().add(role);
@@ -91,10 +91,10 @@ public class UserService {
     //kiểm tra đăng nhập: kiểm tra xem người dùng có tồn tại và đối chiếu mật khẩu đăng nhập
     public String verifyLogin(String username, String rawPassword) {
         User user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new RuntimeException("Tài khoản không tồn tại!"));
+            .orElseThrow(() -> new BadCredentialsException("Incorrect username or password."));
         
         if (!passwordEncoder.matches(rawPassword, user.getPasswordHash())) {
-            throw new BadCredentialsException("Tên đăng nhập hoặc mật khẩu không chính xác!");
+            throw new BadCredentialsException("Incorrect username or password.");
         }
 
         // nếu trùng khớp mật khẩu, trả về username để in kèm với Token
@@ -106,7 +106,7 @@ public class UserService {
     public List<GrantedAuthority> getUserAuthorities(String username) {
         // tìm người dùng khả dụng
         User user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new BadCredentialsException("Tên đăng nhập hoặc mật khẩu không chính xác!"));
+            .orElseThrow(() -> new BadCredentialsException("Incorrect username or password."));
         
         Set<GrantedAuthority> authorities = new HashSet<>();
 
@@ -129,11 +129,11 @@ public class UserService {
     public void revokeRoleFromUser(String username, String roleName) {
         // tìm User theo username
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản: " + username));
+                .orElseThrow(() -> new RuntimeException("Account not found — " + username));
         
         // tìm Role theo roleName
         Role role = roleRepository.findByName(roleName)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy quyền: " + roleName));
+                .orElseThrow(() -> new RuntimeException("Permission not found — " + roleName));
         
         // xóa Role khỏi danh sách roles của User
         user.getRoles().remove(role);
@@ -147,7 +147,7 @@ public class UserService {
     public void deleteUserByUsername(String username) {
         // ktra xem user có tồn tại không
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản: " + username));
+                .orElseThrow(() -> new RuntimeException("Account not found — " + username));
 
         // xóa user
         userRepository.delete(user);

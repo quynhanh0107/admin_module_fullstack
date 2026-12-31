@@ -14,6 +14,8 @@ export class EnterScore implements OnInit {
   courses: any[] = [];
   selectedCourseId: string = '';
   students: any[] = [];
+  private selection = 0;
+  loading = false;
 
   private scoreService = inject(ScoreService);
   private cdr = inject(ChangeDetectorRef);
@@ -28,48 +30,55 @@ export class EnterScore implements OnInit {
           this.cdr.detectChanges();
         },
         error: (err) => {
-          console.error('Lỗi lấy danh sách khóa học:', err);
+          console.error('Course request failed', err);
         }
       });
       } else {
-        console.warn('Không tìm thấy username trong bộ nhớ!');
+        console.warn('Username missing. Please sign in again.');
       }
-      
+
   }
 
   // Chạy khi Giáo viên chọn 1 môn học từ Dropdown
   onCourseSelect(): void {
+    const selection = ++this.selection;
+    this.students = [];
+    this.loading = !!this.selectedCourseId;
     if (!this.selectedCourseId) {
-      this.students = [];
       return;
     }
 
     // gọi API lấy danh sách học sinh theo khóa học
     this.scoreService.getStudentsbyCourse(this.selectedCourseId).subscribe({
       next: (res: any[]) => {
+        if (selection !== this.selection) return;
+        this.loading = false;
         // Backend trả về mảng StudentCourse (có chứa object student bên trong).
         // -> bóc tách (map) ra thành cấu trúc cho UI dễ hiển thị.
         this.students = res.map(item => ({
           studentId: item.student.id, // Lấy ID của học sinh
           // Lấy tên học sinh (Nếu Entity User của bạn không có fullName thì dùng username)
-          studentName: item.student.username, 
+          studentName: item.student.username,
           score: item.grade
         }));
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Lỗi lấy danh sách học sinh:', err);
-        alert('Không thể lấy danh sách học sinh cho lớp này.');
+        if (selection !== this.selection) return;
+        this.loading = false;
+        this.cdr.markForCheck();
+        console.error('Student request failed', err);
+        alert('Could not load the students in this course.');
       }
     });
-  }   
+  }
 
   // Chạy khi bấm Lưu Điểm
   saveScores(): void {
     // Validate điểm
     const invalidScores = this.students.filter(s => s.score !== null && s.score !== undefined && (s.score < 0 || s.score > 10));
     if (invalidScores.length > 0) {
-      alert('Lỗi: Điểm số phải nằm trong khoảng từ 0 đến 10!');
+      alert('Grades must be between 0 and 10.');
       return;
     }
 
@@ -80,14 +89,15 @@ export class EnterScore implements OnInit {
     }));
 
     // Gọi API để lưu
+    const selection = this.selection;
     this.scoreService.saveScores(this.selectedCourseId, scoreDataPayload).subscribe({
       next: (res) => {
-        alert('Lưu điểm thành công!');
-        this.onCourseSelect(); 
+        alert('Grades saved.');
+        if (selection === this.selection) this.onCourseSelect();
       },
       error: (err) => {
-        console.error('Lỗi khi lưu điểm:', err);
-        alert('Lưu điểm thất bại. Vui lòng kiểm tra lại!');
+        console.error('Could not save grades', err);
+        alert('Could not save grades. Check your entries and try again.');
       }
     });
   }

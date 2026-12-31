@@ -20,7 +20,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> error = new HashMap<>();
         error.put("status", HttpStatus.FORBIDDEN.value());
         error.put("error", "Forbidden");
-        error.put("message", "Quyền truy cập bị từ chối!");
+        error.put("message", "Access denied.");
 
         return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
     }
@@ -31,7 +31,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> error = new HashMap<>();
         error.put("status", HttpStatus.UNAUTHORIZED.value());
         error.put("error", "Unauthorized");
-        error.put("message", "Tên đăng nhập hoặc mật khẩu không chính xác!");
+        error.put("message", "Incorrect username or password.");
         
         return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
     }
@@ -42,7 +42,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> error = new HashMap<>();
         error.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
         error.put("error", "Internal Server Error");
-        error.put("message", "Hệ thống gặp sự cố: " + ex.getMessage());
+        error.put("message", "System error. " + ex.getMessage());
         
         return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
     }

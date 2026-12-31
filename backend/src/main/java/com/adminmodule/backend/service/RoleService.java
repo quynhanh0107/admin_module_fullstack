@@ -27,7 +27,7 @@ public class RoleService {
         // ktra xem role đã tồn tại chưa
         Optional<Role> existingRole = roleRepository.findByName(roleName);
         if (existingRole.isPresent()) {
-            throw new RuntimeException("Vai trò này đã tồn tại trong hệ thống!");
+            throw new RuntimeException("This role already exists.");
         }
 
         Role newRole = new Role();
@@ -43,17 +43,17 @@ public class RoleService {
     public void deleteRole(String roleName) {
         // check Quyền xem có tồn tại không
         Role role = roleRepository.findByName(roleName)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy vai trò: " + roleName));
+                .orElseThrow(() -> new RuntimeException("Role not found — " + roleName));
 
         // ngăn chặn việc xóa các Quyền mặc định của hệ thống
         if (roleName.equals("ADMIN") || roleName.equals("USER")) {
-            throw new RuntimeException("Không được phép xóa các vai trò mặc định của hệ thống!");
+            throw new RuntimeException("Default system roles cannot be deleted.");
         }
         
         //ngăn chăn xóa nếu đang có người dùng role đó
         List<User> usersWithRole = userRepository.findByRoles_Name(roleName);
         if (!usersWithRole.isEmpty()) {
-            throw new RuntimeException("Không thể xóa! Đang có " + usersWithRole.size() + " người dùng sử dụng vai trò này.");
+            throw new RuntimeException("Cannot delete this role. Assigned users — " + usersWithRole.size() + ".");
         }
 
         // nếu an toàn, tiến hành xóa
@@ -69,7 +69,7 @@ public class RoleService {
     // Cấp 1 Quyền ứng với 1 Vai trò (áp dụng N-N)
     public Role assignActionToRole(String roleName, List<String> actionCodes) {
         Role role = roleRepository.findByName(roleName)
-            .orElseThrow(() -> new RuntimeException("Không tìm thấy role: " + roleName));
+            .orElseThrow(() -> new RuntimeException("Role not found — " + roleName));
 
         List<Action> actions = actionRepository.findByCodeIn(actionCodes);
         

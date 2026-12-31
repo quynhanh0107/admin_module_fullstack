@@ -1,59 +1,39 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { Auth } from '../auth';
 
 @Component({
   selector: 'app-login',
-  standalone: true,
   imports: [FormsModule],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
-
 export class Login {
   username = '';
   password = '';
-
+  visible = false;
+  pending = signal(false);
+  error = signal('');
   private auth = inject(Auth);
-  private route = inject(Router);
+  private router = inject(Router);
 
   onSubmit() {
-    const payload = {
-      username: this.username,
-      password: this.password
-    };
-
-    this.auth.login(payload).subscribe({
-      next: (response: any) => {
-        console.log('Toàn bộ Response đăng nhập:', response);
-        const accessToken = response.token_ngan_han;
-        const refreshToken = response.refreshToken;
-        if (accessToken && refreshToken) {
-          // lưu token
-          this.auth.saveToken(accessToken, refreshToken);
-          if (response.username) {
-            localStorage.setItem('username', response.username);
-          }
-          if (response.actions) {
-            localStorage.setItem('actions', JSON.stringify(response.actions));
-          }
-          if (response.userId) {
-            localStorage.setItem('userId', response.userId);
-          }
-          alert("Đăng nhập thành công!");
-
-          // điều hướng về trang chủ
-          this.route.navigate(['/dashboard']);
-        }
-        
-      },
-      error: (err) => {
-        console.error("Lỗi: ", err);
-        alert(err.error.message || "Đăng nhập thất bại. Vui lòng kiểm tra lại tên đăng nhập/mật khẩu!");
-      }
-    });
+    if (this.pending()) return;
+    if (!this.username.trim() || !this.password) {
+      this.error.set('Enter your username and password.');
+      return;
+    }
+    this.error.set('');
+    this.pending.set(true);
+    this.auth.login({username: this.username.trim(), password: this.password})
+      .pipe(finalize(() => this.pending.set(false)))
+      .subscribe({
+        next: () => this.router.navigate(['/dashboard']),
+        error: err => this.error.set([400,401,403].includes(err.status)
+          ? 'Check your username and password and try again.'
+          : 'Unable to sign in. Please try again later.')
+      });
   }
 }
-
-
